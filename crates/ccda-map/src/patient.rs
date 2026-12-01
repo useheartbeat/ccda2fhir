@@ -403,7 +403,9 @@ pub(crate) fn telecom(t: &Telecom) -> Option<Value> {
     out.insert("system".into(), json!(system));
     out.insert("value".into(), json!(value.trim()));
     match t.use_code.as_deref() {
-        Some("H" | "HP") => {
+        // A vacation home's phone is a home phone, as other converters map it; FHIR's temp would list
+        // the patient's home phone as temporary.
+        Some("H" | "HP" | "HV") => {
             out.insert("use".into(), json!("home"));
         }
         Some("WP" | "DIR") => {
@@ -412,7 +414,7 @@ pub(crate) fn telecom(t: &Telecom) -> Option<Value> {
         Some("MC") => {
             out.insert("use".into(), json!("mobile"));
         }
-        Some("TMP" | "HV") => {
+        Some("TMP") => {
             out.insert("use".into(), json!("temp"));
         }
         Some("BAD") => {
@@ -1014,6 +1016,18 @@ mod tests {
         assert_eq!(r["telecom"][1]["system"], "email");
         assert_eq!(r["telecom"][1]["value"], "a@example.com");
         assert_eq!(r["telecom"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_vacation_home_phone_is_a_home_phone_and_a_temporary_one_stays_temporary() {
+        let (r, _) = parse_doc(
+            r#"<telecom use="HV" value="tel:+1-555-555-0101"/>
+<telecom use="TMP" value="tel:+1-555-555-0102"/>
+<patient><name use="L"><given>Ann</given><family>Example</family></name></patient>"#,
+            "",
+        );
+        assert_eq!(r["telecom"][0]["use"], "home");
+        assert_eq!(r["telecom"][1]["use"], "temp");
     }
 
     #[test]

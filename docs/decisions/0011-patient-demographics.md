@@ -17,3 +17,8 @@ Status: accepted. Source: IG page "CF-patient" and CSV.
 ## Update (docs refresh)
 
 Done since: `managingOrganization` from `providerOrganization` (ADR 0031), applied after the organizations are built.
+
+## Update (telecom HV)
+
+A telecom with use HV (vacation home) maps to `home`, not the IG's `temp`, as InterSystems maps it: a consumer such as
+Canvas would otherwise list the patient's home phone as temporary. Addresses keep HV as `temp`.
